@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maths Challenge</title>
+  <style>
+    :root {
+      --ink: #172044;
+      --muted: #7180a8;
+      --purple: #6d5dfc;
+      --blue: #2f8cff;
+      --pink: #ff6090;
+      --green: #21c989;
+      --red: #f35f6f;
+      --card: rgba(255, 255, 255, .92);
+      --shadow: 0 24px 70px rgba(49, 46, 129, .18);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 8% 12%, rgba(255, 189, 89, .48), transparent 24%),
+        radial-gradient(circle at 90% 12%, rgba(112, 226, 255, .48), transparent 26%),
+        radial-gradient(circle at 72% 90%, rgba(255, 111, 170, .28), transparent 25%),
+        linear-gradient(135deg, #f6f5ff, #eaf7ff);
+      overflow-x: hidden;
+    }
+
+    .shape { position: fixed; z-index: -1; font-weight: 900; opacity: .11; user-select: none; animation: drift 7s ease-in-out infinite; }
+    .s1 { top: 12%; left: 5%; font-size: 6rem; transform: rotate(-18deg); }
+    .s2 { top: 68%; right: 4%; font-size: 7rem; animation-delay: -2s; }
+    .s3 { top: 26%; right: 10%; font-size: 4rem; animation-delay: -4s; }
+    .s4 { bottom: 6%; left: 14%; font-size: 5rem; animation-delay: -5s; }
+    @keyframes drift { 50% { transform: translateY(-15px) rotate(8deg); } }
+
+    .app { width: min(940px, calc(100% - 32px)); margin: auto; padding: 34px 0; }
+    .screen { display: none; min-height: calc(100vh - 68px); align-items: center; justify-content: center; }
+    .screen.active { display: flex; animation: appear .45s ease both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    .panel {
+      width: min(650px, 100%);
+      padding: clamp(28px, 6vw, 62px);
+      text-align: center;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(15px);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px;
+      border-radius: 99px; background: #eeecff; color: var(--purple);
+      font-size: .77rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase;
+    }
+    h1 { margin: 18px 0 12px; font-size: clamp(2.5rem, 8vw, 5rem); line-height: .98; letter-spacing: -.07em; }
+    h1 span { color: var(--purple); }
+    .subtitle { max-width: 440px; margin: 0 auto 30px; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
+    .difficulty-title { margin: 0 0 13px; font-size: .84rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+    .difficulty { display: flex; gap: 10px; justify-content: center; margin-bottom: 28px; }
+    .diff-btn {
+      border: 2px solid #e2e5f3; background: #fff; color: var(--muted); cursor: pointer;
+      border-radius: 14px; padding: 12px 20px; font: inherit; font-weight: 800; transition: .2s;
+    }
+    .diff-btn:hover, .diff-btn.selected { border-color: var(--purple); color: var(--purple); background: #f4f2ff; transform: translateY(-2px); }
+    button { font: inherit; }
+    .primary {
+      border: 0; border-radius: 16px; padding: 16px 30px; cursor: pointer; color: #fff;
+      font-weight: 850; font-size: 1rem; background: linear-gradient(135deg, var(--purple), #9276ff);
+      box-shadow: 0 11px 24px rgba(109,93,252,.27); transition: transform .2s, box-shadow .2s;
+    }
+    .primary:hover { transform: translateY(-3px); box-shadow: 0 15px 28px rgba(109,93,252,.36); }
+
+    .game-shell { width: min(760px, 100%); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 22px; }
+    .brand { font-size: 1.1rem; font-weight: 900; letter-spacing: -.03em; }
+    .brand span { color: var(--purple); }
+    .sound {
+      border: 1px solid #dfe3f3; border-radius: 12px; padding: 9px 13px; background: rgba(255,255,255,.8);
+      color: var(--ink); cursor: pointer; font-weight: 750; transition: .2s;
+    }
+    .sound:hover { border-color: var(--purple); color: var(--purple); }
+    .progress-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .85rem; font-weight: 750; margin-bottom: 8px; }
+    .progress-track { height: 10px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.7); margin-bottom: 22px; }
+    .progress-bar { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--pink), #ffbe55); transition: width .35s ease; }
+    .question-card { padding: clamp(25px, 6vw, 48px); text-align: center; background: var(--card); border-radius: 30px; box-shadow: var(--shadow); }
+    .timer { width: 72px; height: 72px; display: grid; place-items: center; margin: 0 auto 18px; border-radius: 50%; color: var(--purple); font-size: 1.45rem; font-weight: 900; background: #f0efff; border: 5px solid #dcd9ff; transition: color .3s, border-color .3s; }
+    .timer.warning { color: var(--red); border-color: #ffc5cb; background: #fff0f1; }
+    .question-label { margin: 0 0 14px; color: var(--muted); font-weight: 750; }
+    .question { margin: 0 0 30px; font-size: clamp(2.6rem, 11vw, 5.5rem); line-height: 1; letter-spacing: -.07em; }
+    .answers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+    .answer {
+      min-height: 65px; border: 2px solid #e4e7f2; border-radius: 16px; color: var(--ink); background: #fff;
+      cursor: pointer; font-size: 1.35rem; font-weight: 850; transition: .2s;
+    }
+    .answer:hover:not(:disabled) { border-color: var(--purple); color: var(--purple); transform: translateY(-3px); box-shadow: 0 8px 18px rgba(109,93,252,.12); }
+    .answer:disabled { cursor: default; }
+    .answer.correct { color: #087d56; border-color: var(--green); background: #dcfaef; animation: pop .35s ease; }
+    .answer.wrong { color: #bc3747; border-color: var(--red); background: #ffe4e7; animation: shake .35s ease; }
+    @keyframes pop { 50% { transform: scale(1.05); } }
+    @keyframes shake { 25%, 75% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
+    .feedback { min-height: 25px; margin-top: 20px; font-weight: 800; }
+    .feedback.good { color: #08a86d; } .feedback.bad { color: #e34a5c; }
+
+    .result-icon { font-size: 4rem; margin-bottom: 8px; }
+    .score { margin: 15px 0 26px; color: var(--purple); font-size: 4.2rem; line-height: 1; font-weight: 950; letter-spacing: -.08em; }
+    .score small { color: var(--muted); font-size: 1rem; letter-spacing: 0; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 0 auto 28px; max-width: 410px; }
+    .stat { padding: 17px; border-radius: 16px; background: #f8f8ff; }
+    .stat strong { display: block; font-size: 1.6rem; } .stat span { color: var(--muted); font-size: .8rem; font-weight: 750; }
+    @media (max-width: 520px) {
+      .app { width: min(100% - 20px, 940px); padding: 10px 0; }
+      .screen { min-height: calc(100vh - 20px); }
+      .panel { border-radius: 24px; padding: 31px 19px; }
+      .difficulty { flex-wrap: wrap; }
+      .diff-btn { flex: 1; padding-inline: 12px; }
+      .question-card { border-radius: 23px; padding: 25px 14px; }
+      .answers { gap: 9px; } .answer { min-height: 58px; font-size: 1.15rem; }
+      .topbar { margin-bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shape s1">+</div><div class="shape s2">×</div><div class="shape s3">÷</div><div class="shape s4">=</div>
+  <main class="app">
+    <section id="startScreen" class="screen active">
+      <div class="panel">
+        <div class="badge">✦ Brain training</div>
+        <h1>Maths <span>Challenge</span></h1>
+        <p class="subtitle">Sharpen your skills, beat the clock, and climb your personal high score.</p>
+        <p class="difficulty-title">Choose your level</p>
+        <div class="difficulty" role="group" aria-label="Difficulty">
+          <button class="diff-btn selected" data-level="easy">Easy</button>
+          <button class="diff-btn" data-level="medium">Medium</button>
+          <button class="diff-btn" data-level="hard">Hard</button>
+        </div>
+        <button id="startBtn" class="primary">Start Game&nbsp; →</button>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen">
+      <div class="game-shell">
+        <div class="topbar"><div class="brand">Maths <span>Challenge</span></div><button id="soundBtn" class="sound">🔊 Sound ON</button></div>
+        <div class="progress-meta"><span id="questionCount">Question 1 of 10</span><span id="scoreText">Score: 0</span></div>
+        <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+        <div class="question-card">
+          <div id="timer" class="timer">15</div>
+          <p class="question-label">Solve this one</p>
+          <h2 id="question" class="question">2 + 2 = ?</h2>
+          <div id="answers" class="answers"></div>
+          <div id="feedback" class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="screen">
+      <div class="panel">
+        <div class="result-icon">🏆</div>
+        <div class="badge">Challenge complete</div>
+        <h1>Nice <span>work!</span></h1>
+        <div class="score"><span id="finalScore">0</span><small> points</small></div>
+        <div class="stats">
+          <div class="stat"><strong id="correctCount">0</strong><span>Correct answers</span></div>
+          <div class="stat"><strong id="wrongCount">0</strong><span>Wrong answers</span></div>
+        </div>
+        <button id="againBtn" class="primary">Play Again&nbsp; ↻</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+    const TOTAL_QUESTIONS = 10;
+    const settings = {
+      easy: { max: 12, time: 15 },
+      medium: { max: 30, time: 12 },
+      hard: { max: 80, time: 9 }
+    };
+    let level = "easy", current = 0, score = 0, correct = 0, wrong = 0;
+    let answerValue = 0, timeLeft = 15, timerId = null, locked = false, soundOn = true;\n    let usedQuestions = new Set();
+
+    const $ = id => document.getElementById(id);
+    const screens = { start: $("startScreen"), game: $("gameScreen"), result: $("resultScreen") };
+    const showScreen = name => Object.values(screens).forEach(s => s.classList.toggle("active", s === screens[name]));
+
+    // Web Audio is created only after a user click, so it works without any external files.
+    let audioContext;
+    function beep(frequency, duration, type = "sine") {
+      if (!soundOn) return;
+      try {
+        audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
+        oscillator.type = type; oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(.055, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start(); oscillator.stop(audioContext.currentTime + duration);
+      } catch (_) { /* Sound is an enhancement; the game remains playable. */ }
+    }
+
+    document.querySelectorAll(".diff-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected"); level = btn.dataset.level;
+    }));
+    $("soundBtn").addEventListener("click", () => {
+      soundOn = !soundOn;
+      $("soundBtn").textContent = soundOn ? "🔊 Sound ON" : "🔇 Sound OFF";
+      if (soundOn) beep(620, .08);
+    });
+    $("startBtn").addEventListener("click", startGame);
+    $("againBtn").addEventListener("click", startGame);
+
+    function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function makeQuestion() {
+      const max = settings[level].max;
+      const operators = ["+", "-", "×", "÷"];
+      let q, key, tries = 0;
+
+      do {
+        const op = operators[randomInt(0, operators.length - 1)];
+        let a, b, answer;
+        if (op === "+") { a = randomInt(1, max); b = randomInt(1, max); answer = a + b; }
+        else if (op === "-") { a = randomInt(1, max); b = randomInt(1, a); answer = a - b; }
+        else if (op === "×") { a = randomInt(1, level === "hard" ? 20 : max); b = randomInt(1, level === "hard" ? 20 : 12); answer = a * b; }
+        else { b = randomInt(1, level === "hard" ? 15 : 12); answer = randomInt(1, level === "hard" ? 20 : max); a = b * answer; }
+        q = { text: `${a} ${op} ${b} = ?`, answer };
+        key = q.text;
+        tries++;
+      } while (usedQuestions.has(key) && tries < 30);
+
+      usedQuestions.add(key);
+      return q;
+    }
+    function makeAnswers(correctAnswer) {
+      const values = new Set([correctAnswer]);
+      const spread = Math.max(3, Math.ceil(Math.abs(correctAnswer) * .25));
+      while (values.size < 4) {
+        const candidate = Math.max(0, correctAnswer + randomInt(-spread - 3, spread + 3));
+        if (candidate !== correctAnswer) values.add(candidate);
+      }
+      return [...values].sort(() => Math.random() - .5);
+    }
+    function startGame() {
+      current = score = correct = wrong = 0; usedQuestions = new Set(); showScreen("game"); loadQuestion();
+    }
+    function loadQuestion() {
+      clearInterval(timerId); locked = false;
+      const q = makeQuestion(); answerValue = q.answer;
+      $("question").textContent = q.text;
+      $("questionCount").textContent = `Question ${current + 1} of ${TOTAL_QUESTIONS}`;
+      $("scoreText").textContent = `Score: ${score}`;
+      $("progressBar").style.width = `${(current / TOTAL_QUESTIONS) * 100}%`;
+      $("feedback").textContent = ""; $("feedback").className = "feedback";
+      timeLeft = settings[level].time; updateTimer();
+      $("answers").innerHTML = "";
+      makeAnswers(answerValue).forEach(value => {
+        const btn = document.createElement("button");
+        btn.className = "answer"; btn.textContent = value; btn.dataset.value = value;
+        btn.addEventListener("click", () => chooseAnswer(btn, value));
+        $("answers").appendChild(btn);
+      });
+      document.querySelectorAll(".answer").forEach((btn, i) => {
+        btn.setAttribute("aria-label", `Answer option ${i + 1}: ${btn.textContent}`);
+      });
+      timerId = setInterval(() => { timeLeft--; updateTimer(); if (timeLeft <= 0) timeUp(); }, 1000);
+    }
+    function updateTimer() {
+      $("timer").textContent = timeLeft;
+      $("timer").classList.toggle("warning", timeLeft <= 4);
+    }
+    function chooseAnswer(button, value) {
+      if (locked) return; locked = true; clearInterval(timerId);
+      document.querySelectorAll(".answer").forEach(b => b.disabled = true);
+      if (value === answerValue) {
+        correct++; score += 10 + timeLeft; button.classList.add("correct");
+        showFeedback("Correct! Brilliant ✨", "good"); beep(740, .1); setTimeout(nextQuestion, 850);
+      } else {
+        wrong++; button.classList.add("wrong");
+        document.querySelectorAll(".answer").forEach(b => { if (+b.dataset.value === answerValue) b.classList.add("correct"); });
+        showFeedback(`Not quite — the answer is ${answerValue}`, "bad"); beep(180, .16, "square"); setTimeout(nextQuestion, 1100);
+      }
+    }
+    function timeUp() {
+      if (locked) return; locked = true; clearInterval(timerId); wrong++;
+      document.querySelectorAll(".answer").forEach(b => b.disabled = true);
+      document.querySelectorAll(".answer").forEach(b => { if (+b.dataset.value === answerValue) b.classList.add("correct"); });
+      showFeedback(`Time's up! The answer is ${answerValue}`, "bad"); beep(140, .2, "square"); setTimeout(nextQuestion, 1100);
+    }
+    function showFeedback(text, kind) { $("feedback").textContent = text; $("feedback").className = `feedback ${kind}`; }
+    function nextQuestion() { current++; if (current >= TOTAL_QUESTIONS) endGame(); else loadQuestion(); }
+    document.addEventListener("keydown", e => {
+      if (screens.game.classList.contains("active") && !locked) {
+        const n = Number(e.key);
+        if (n >= 1 && n <= 4) {
+          const buttons = document.querySelectorAll(".answer");
+          if (buttons[n - 1]) buttons[n - 1].click();
+        }
+      }
+    });
+
+    function endGame() {
+      clearInterval(timerId); $("progressBar").style.width = "100%";
+      $("finalScore").textContent = score; $("correctCount").textContent = correct; $("wrongCount").textContent = wrong;
+      showScreen("result"); beep(880, .15);
+    }
+  </script>
+</body>
+</html>
